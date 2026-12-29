@@ -532,6 +532,26 @@ fn cli_gen_rejects_overflowing_scale() {
 }
 
 #[test]
+fn cli_sheet_rejects_seed_overflow() {
+    let path = std::env::temp_dir().join(format!("psg-seed-{}.png", std::process::id()));
+    let out = sprite(&[
+        "sheet",
+        "--size",
+        "8",
+        "--seed",
+        "18446744073709551615",
+        "--count",
+        "2",
+        "-o",
+        path.to_str().unwrap(),
+    ]);
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("overflow"), "{stderr}");
+    assert!(!stderr.contains("panicked"), "{stderr}");
+}
+
+#[test]
 fn cli_slice_verify_anim_pipeline() {
     let dir = std::env::temp_dir().join(format!("psg-pipeline-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);

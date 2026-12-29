@@ -445,9 +445,10 @@ fn run() -> Result<(), String> {
             let pal = Palette::load(&palette)?;
             let frames = (0..count.max(1) as u64)
                 .map(|i| {
+                    let frame_seed = seed.checked_add(i).ok_or("seed range overflows")?;
                     Ok(sheet::Frame {
-                        name: format!("{kind:?}_{}", seed + i).to_lowercase(),
-                        image: generate(kind, size, seed + i, &pal)?,
+                        name: format!("{kind:?}_{frame_seed}").to_lowercase(),
+                        image: generate(kind, size, frame_seed, &pal)?,
                     })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
