@@ -20,14 +20,29 @@ pub fn pack(
     }
     let cols = cols.max(1).min(frames.len() as u32);
     let rows = (frames.len() as u32).div_ceil(cols);
-    let (w, h) = (cols * fw + (cols - 1) * pad, rows * fh + (rows - 1) * pad);
+    let extent = |cells: u32, size: u32| {
+        cells
+            .checked_mul(size)
+            .and_then(|v| {
+                (cells - 1)
+                    .checked_mul(pad)
+                    .and_then(|padding| v.checked_add(padding))
+            })
+            .ok_or("sheet layout overflows")
+    };
+    let (w, h) = (extent(cols, fw)?, extent(rows, fh)?);
+    let offset = |cell: u32, size: u32| {
+        if cell == 0 {
+            return Ok(0);
+        }
+        size.checked_add(pad)
+            .and_then(|stride| cell.checked_mul(stride))
+            .ok_or("sheet layout overflows")
+    };
     let mut sheet = RgbaImage::new(w, h);
     let mut json = String::from("{\n  \"frames\": {\n");
     for (i, f) in frames.iter().enumerate() {
-        let (cx, cy) = (
-            (i as u32 % cols) * (fw + pad),
-            (i as u32 / cols) * (fh + pad),
-        );
+        let (cx, cy) = (offset(i as u32 % cols, fw)?, offset(i as u32 / cols, fh)?);
         imageops::replace(&mut sheet, &f.image, cx as i64, cy as i64);
         json.push_str(&format!(
             "    \"{}\": {{ \"frame\": {{ \"x\": {cx}, \"y\": {cy}, \"w\": {fw}, \"h\": {fh} }} }}{}\n",

@@ -159,3 +159,13 @@ fn sheet_layout_and_atlas() {
     assert_eq!(json.matches('{').count(), json.matches('}').count());
     assert!(sheet::pack(&[], 3, 0, "x").is_err());
 }
+
+#[test]
+fn sheet_rejects_overflowing_layout() {
+    let frame = || sheet::Frame {
+        name: "f".into(),
+        image: RgbaImage::new(1, 1),
+    };
+    let frames = [frame(), frame()];
+    assert!(sheet::pack(&frames, 2, u32::MAX, "x").is_err());
+}
