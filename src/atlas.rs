@@ -153,8 +153,12 @@ impl Atlas {
             let s = &f.sprite_source_size;
             if f.frame.w != s.w
                 || f.frame.h != s.h
-                || s.right() > f.source_size.w
-                || s.bottom() > f.source_size.h
+                || s.x
+                    .checked_add(s.w)
+                    .is_none_or(|right| right > f.source_size.w)
+                || s.y
+                    .checked_add(s.h)
+                    .is_none_or(|bottom| bottom > f.source_size.h)
             {
                 return Err(format!("atlas frame {:?}: inconsistent sizes", f.name));
             }
@@ -178,7 +182,13 @@ impl Atlas {
     pub fn extract(&self, sheet: &RgbaImage, i: usize) -> Result<RgbaImage, String> {
         let f = self.frames.get(i).ok_or(format!("no frame {i}"))?;
         let r = f.frame;
-        if r.right() > sheet.width() || r.bottom() > sheet.height() {
+        if r.x
+            .checked_add(r.w)
+            .is_none_or(|right| right > sheet.width())
+            || r.y
+                .checked_add(r.h)
+                .is_none_or(|bottom| bottom > sheet.height())
+        {
             return Err(format!(
                 "frame {:?} lies outside the {}x{} sheet",
                 f.name,

@@ -250,6 +250,12 @@ fn atlas_json_round_trip_and_durations() {
     assert_eq!(Atlas::from_json(&json).unwrap(), a);
     assert!(!json.contains("\"name\""));
     assert!(Atlas::from_json(&json.replace("\"w\": 3", "\"w\": 30")).is_err());
+    let mut value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    value["frames"][0]["spriteSourceSize"]["x"] = u32::MAX.into();
+    assert!(Atlas::from_json(&value.to_string()).is_err());
+    let mut bad = a.clone();
+    bad.frames[0].frame.x = u32::MAX;
+    assert!(bad.extract(&img, 0).is_err());
     // Atlases written with the old `name` key still load.
     let legacy = json.replace("\"filename\":", "\"name\":");
     assert_eq!(Atlas::from_json(&legacy).unwrap(), a);
