@@ -391,10 +391,13 @@ fn run() -> Result<(), String> {
             let pal = Palette::load(&palette)?;
             let mut img = generate(kind, size, seed, &pal)?;
             if scale > 1 {
+                let scaled = size
+                    .checked_mul(scale)
+                    .ok_or("scaled sprite dimensions overflow")?;
                 img = image::imageops::resize(
                     &img,
-                    size * scale,
-                    size * scale,
+                    scaled,
+                    scaled,
                     image::imageops::FilterType::Nearest,
                 );
             }

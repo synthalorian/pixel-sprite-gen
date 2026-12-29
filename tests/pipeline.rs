@@ -514,6 +514,24 @@ fn sprite(args: &[&str]) -> std::process::Output {
 }
 
 #[test]
+fn cli_gen_rejects_overflowing_scale() {
+    let path = std::env::temp_dir().join(format!("psg-scale-{}.png", std::process::id()));
+    let out = sprite(&[
+        "gen",
+        "--size",
+        "64",
+        "--scale",
+        "67108864",
+        "-o",
+        path.to_str().unwrap(),
+    ]);
+    assert!(!out.status.success());
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("overflow"), "{stderr}");
+    assert!(!stderr.contains("panicked"), "{stderr}");
+}
+
+#[test]
 fn cli_slice_verify_anim_pipeline() {
     let dir = std::env::temp_dir().join(format!("psg-pipeline-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
