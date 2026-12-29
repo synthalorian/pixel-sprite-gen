@@ -204,6 +204,7 @@ fn merge_gap_counts_empty_pixels_between_boxes() {
     fill(&mut img, Rect::new(2, 3, 2, 2), Rgba([9, 9, 9, 255]));
     assert_eq!(slice::connected_regions(&img, 0, 0, 1).len(), 2);
     assert_eq!(slice::connected_regions(&img, 0, 1, 1).len(), 1);
+    assert_eq!(slice::connected_regions(&img, 0, u32::MAX, 1).len(), 1);
 }
 
 #[test]

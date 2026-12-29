@@ -48,11 +48,13 @@ impl Rect {
     /// True if the rectangles share a pixel, or (for `gap` > 0) are separated by at most `gap`
     /// empty pixels on each axis.
     pub fn near(&self, o: &Rect, gap: u32) -> bool {
-        let g = if gap > 0 { gap + 1 } else { 0 };
-        self.x < o.right() + g
-            && o.x < self.right() + g
-            && self.y < o.bottom() + g
-            && o.y < self.bottom() + g
+        let g = u64::from(gap) + if gap > 0 { 1 } else { 0 };
+        let right = |r: &Rect| u64::from(r.x) + u64::from(r.w);
+        let bottom = |r: &Rect| u64::from(r.y) + u64::from(r.h);
+        u64::from(self.x) < right(o) + g
+            && u64::from(o.x) < right(self) + g
+            && u64::from(self.y) < bottom(o) + g
+            && u64::from(o.y) < bottom(self) + g
     }
 }
 
